@@ -18,7 +18,6 @@ import torch
 
 from engine.blocks import BlockPool
 from engine.scheduler import Batcher, Sequence
-from gateway import adaptive
 from gateway.predictor import LengthPredictor
 from gateway.workers import POLICIES, Flight, LeastConnections, RequestInfo, Worker
 
@@ -217,8 +216,6 @@ def validate(cost: CostModel) -> str:
 
 def compare(cost: CostModel, seeds: int, requests: int) -> str:
     names = ["round-robin", "least-connections", "least-queue", "load-aware", "oracle"]
-    if not adaptive.IS_PLACEHOLDER:
-        names.insert(4, "adaptive")
     raw, lines = {}, []
     for surprise in (0.0, 0.5):
         for rate in (2.0, 3.0, 4.0):
@@ -253,8 +250,6 @@ SCENARIOS = {  # name: (requests/sec, simulator settings)
 
 def scenarios(cost: CostModel, seeds: int, requests: int) -> str:
     names = ["round-robin", "least-connections", "least-queue", "load-aware", "oracle"]
-    if not adaptive.IS_PLACEHOLDER:
-        names.insert(4, "adaptive")
     lines, raw = [], {}
     for title, (rate, settings) in SCENARIOS.items():
         lines += [f"### {title}, {rate} requests/sec", "",

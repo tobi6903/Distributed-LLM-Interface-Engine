@@ -4,7 +4,6 @@ from collections import OrderedDict, deque
 from dataclasses import dataclass, field
 from itertools import count
 
-from . import adaptive
 
 
 @dataclass(frozen=True)
@@ -141,18 +140,6 @@ class AdaptiveCacheAware(CacheAware):
         return super().choose(workers, request)
 
 
-class Adaptive(LeastConnections):
-    """Scores each worker for this particular request, using adaptive.score."""
-
-    def choose(self, workers: list[Worker], request: "RequestInfo | None" = None) -> Worker:
-        self.request = request
-        return super().choose(workers)
-
-    def key(self, worker: Worker):
-        return adaptive.score(worker, self.request)
-
-
 POLICIES = {"round-robin": RoundRobin, "least-connections": LeastConnections,
             "least-queue": LeastQueue, "load-aware": LoadAware, "cache-aware": CacheAware,
-            "cache-aware-adaptive": AdaptiveCacheAware,
-            "adaptive": Adaptive}
+            "cache-aware-adaptive": AdaptiveCacheAware}
