@@ -32,7 +32,7 @@ def test_one_request_takes_prefill_plus_one_step_per_extra_token():
 
 
 @pytest.mark.parametrize("policy", ["round-robin", "least-connections", "least-queue", "load-aware",
-                                    "adaptive", "oracle"])
+                                    "oracle"])
 def test_every_policy_finishes_every_request_repeatably(policy):
     specs = make_specs(40, 5.0, "mixed", 3)
     first = simulate(policy, specs, Flat())

@@ -12,7 +12,7 @@ A small serving system built from scratch (engine, batching, KV cache, scheduler
 ## Rules
 1. A box is ticked only when the feature runs and has a test.
 2. Claim only ticked features. Replicas are not "model-parallel".
-3. You should be able to explain every component. Write the final routing rule yourself.
+3. You should be able to explain every component.
 4. Every number in the report comes from a script in this repository.
 
 ## Architecture

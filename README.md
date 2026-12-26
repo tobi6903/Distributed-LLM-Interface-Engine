@@ -39,7 +39,7 @@ A later rerun, after the performance fixes, gave CPU 148 ms and 14.5 tokens/s, A
 - `engine/generator.py`: token-by-token generation
 - `server/`: request queue and streaming API (one worker)
 - `gateway/`: routing, health checks and failure recovery across workers
-- `bench/simulate.py`: multi-worker simulator; `gateway/adaptive.py`: unused slot for a length-based policy
+- `bench/simulate.py`: multi-worker simulator
 - `bench/loadgen.py`: load generator
 - `engine/speculative.py`, `engine/quantize.py`, `engine/pipeline.py`: extensions
 - `Dockerfile`, `compose.yaml`: containers
