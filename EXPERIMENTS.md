@@ -149,3 +149,7 @@ All on battery, Low Power Mode off. "Before" data is in `results/profile_before/
 ## Second GPU test prepared (`results/gpu/plan_long.md`), not yet run
 - Openings about 2000 tokens, router assumes 4 per worker (`--remember`). Simulation of this setting: p95 total 4-14% lower depending on reading speed.
 - Found while preparing it: the first GPU test's openings were about 800 tokens, not 600. Corrected in the report and noted in the plan.
+
+## Second GPU test: run (`results/gpu/routing_long.md`)
+- 2x T4, commit 6f46609, 30 runs, 0 failed. L1-L4 all held. p95 total -4% ± 4 (load 0.6), -8% ± 3 (load 0.85); first token -13% ± 13, -34% ± 29.
+- Setting was chosen after the first result to favour the method. Both tests are reported.

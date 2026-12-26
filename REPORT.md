@@ -3,7 +3,7 @@
 *Draft technical report. Rewrite it in your own words, then delete the notes in italics.*
 
 ## Summary
-I built a small LLM serving system from scratch: a Qwen2 decoder, a block-based KV cache with prefix sharing, continuous batching, and a router over several workers. On an Apple M1, continuous batching gave 2.4 times the output throughput of serving one request at a time. In simulation with three workers, sending requests to the worker that already held their shared prefix, unless it was overloaded, lowered 95th-percentile (p95) total latency by 7-24% against least-connections routing with the same caches. A fixed overload limit did not always beat simply following the cache, and a limit that adapted to prefix popularity performed about the same as the fixed one. On two real GPUs, cache-aware routing reused more cached text but **did not measurably improve latency**, so the simulated gain was not reproduced (section 5.5).
+I built a small LLM serving system from scratch: a Qwen2 decoder, a block-based KV cache with prefix sharing, continuous batching, and a router over several workers. On an Apple M1, continuous batching gave 2.4 times the output throughput of serving one request at a time. In simulation with three workers, sending requests to the worker that already held their shared prefix, unless it was overloaded, lowered 95th-percentile (p95) total latency by 7-24% against least-connections routing with the same caches. A fixed overload limit did not always beat simply following the cache, and a limit that adapted to prefix popularity performed about the same as the fixed one. On two real GPUs, a first test with prompts opening on about 800 tokens reused more cached text but **did not measurably improve latency**. A second test, designed afterwards with openings of about 2000 tokens, lowered p95 total latency by 8% ± 3 at the higher load (section 5.5).
 
 ## 1. Motivation
 Many requests to a language model start with the same text, such as a system prompt. A worker that has already read that text can skip it. Sending every such request to the same worker saves work but can overload it, while spreading requests evenly loses the saving. This report asks how much preference the cached worker should get.
@@ -161,6 +161,26 @@ Likely reasons, not tested on the GPUs (section 5.6 explores them in simulation)
 
 [Full table](results/gpu/routing.md)
 
+**Second test.** Designed after seeing the first result, to make reading the opening expensive and cache misses common: openings of about 2000 tokens, the router assuming 4 openings per worker instead of 8, everything else unchanged. Predictions were written before the run ([plan](results/gpu/plan_long.md)); 30 runs, no failed requests. Cache-aware against least connections:
+
+| Load | Prompt tokens reused | Median first token | p95 total |
+|---|---|---|---|
+| 0.6 | 34% to 46% | -13% ± 13 | -4% ± 4 |
+| 0.85 | 34% to 44% | -34% ± 29 | -8% ± 3 |
+
+| Prediction | Outcome |
+|---|---|
+| At least 8 points more prompt tokens reused at both loads | Held: +13, +9 |
+| Median first token at least 10% lower at both loads | Held: 13%, 34% (wide intervals) |
+| p95 total at least 5% lower at the higher load | Held: 8% |
+| p95 total never more than 5% worse | Held |
+
+Simulating this setting beforehand, with reading speeds from 1x to 0.1x of the M1's, gave 30% to about 46% reuse and 4-14% lower p95 total; the measured values fall in or near those ranges. The two tests changed both opening length and the router's assumption, so they do not show which mattered. Each was run once.
+
+![Change in p95 total time on two real GPUs](figures/real_gpus.svg)
+
+[Full table](results/gpu/routing_long.md)
+
 ### 5.6 When does the gain appear? (simulated)
 Cache-aware routing against least connections, one factor changed at a time from a base of 3 workers, 4 openings kept each, 16 openings of 600 tokens, 2.5 requests/sec. Predictions written first ([plan](results/m5/sweep_plan.md)); all five held. [Full table](results/m5/sweep.md).
 
@@ -173,12 +193,12 @@ Cache-aware routing against least connections, one factor changed at a time from
 | Only 4 different openings | 2% slower |
 | GPU-like: 2 workers, big caches, fast reading | no change |
 
-The gain needs both things: ordinary routing often missing the cache, and each miss being expensive. Removing either removes nearly all of it. This is consistent with the two-GPU result, but the GPU-like setting was chosen after seeing that result and keeps the M1's decoding speed, so it does not prove the cause.
+The gain needs both things: ordinary routing often missing the cache, and each miss being expensive. Removing either removes nearly all of it. This is consistent with the first two-GPU result, but the GPU-like setting was chosen after seeing that result and keeps the M1's decoding speed, so it does not prove the cause.
 
 ![Simulated change in p95 total time when one factor is varied: the gain disappears with large caches, fast reading or few openings](figures/routing_sweep.svg)
 
 ## 6. Limitations
-- **The 7-24% gain is simulated only.** The one real-GPU test did not show it. The simulator does not model network delay, shared hardware or failures, and assumes a cached prefix is usable as soon as it has been read.
+- **The 7-24% gain is simulated only.** On real GPUs one test showed no gain and a second, chosen to favour the method, showed 4-8% in p95 total time. The simulator does not model network delay, shared hardware or failures, and assumes a cached prefix is usable as soon as it has been read.
 - One small model. The GPU test used two workers on one machine.
 - Synthetic workload that I chose. Real traffic may differ in prefix lengths, popularity and arrival pattern.
 - Prompt-reading cost beyond about 1000 tokens is underestimated.
@@ -196,7 +216,7 @@ Cache-aware routing already appears in existing serving systems. This project do
 
 ## 8. Next steps
 1. Fit the simulator to the GPU's timings and check whether it then predicts the real result.
-2. Test longer openings and three or more GPUs, with vLLM as a reference point.
+2. Separate the effects of opening length and the router's memory, and test three or more GPUs, with vLLM as a reference point.
 3. Use real request traces in place of the synthetic workload.
 
 ## Reproducing
@@ -213,7 +233,7 @@ Cache-aware routing already appears in existing serving systems. This project do
 | One factor at a time | `python -m bench.sweep` |
 | Extensions | `python -m bench.extensions`, `python -m bench.speculative_more` |
 | Container speed | `python -m bench.speed` |
-| Real GPUs | [Kaggle notebook](notebooks/kaggle_gpu_routing.ipynb) |
+| Real GPUs | Kaggle notebooks: [first](notebooks/kaggle_gpu_routing.ipynb), [second](notebooks/kaggle_gpu_long.ipynb) |
 
 Raw data is in `results/`. A chronological log, including mistakes, is in [EXPERIMENTS.md](EXPERIMENTS.md).
 

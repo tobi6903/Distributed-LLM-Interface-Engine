@@ -55,7 +55,7 @@ python scripts/demo.py status
 ## 5. Finish
 Show the graphs in the README.
 
-**Say:** "I studied how far a router should favour a worker's cached text over balancing load. In simulation, favouring it up to a limit cut slow-request time by 7 to 24 percent against least-connections routing. On two real GPUs it reused more cached text but did not measurably speed anything up."
+**Say:** "I studied how far a router should favour a worker's cached text over balancing load. In simulation, favouring it up to a limit cut slow-request time by 7 to 24 percent against least-connections routing. On two real GPUs it did not help with short openings. With long ones, chosen to favour it, slow-request time fell by about 8 percent at high load."
 
 ## If something goes wrong
 | Problem | Fix |

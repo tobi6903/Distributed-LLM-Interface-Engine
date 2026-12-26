@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="270" viewBox="0 0 720 270" font-family="system-ui, -apple-system, Helvetica, sans-serif">
+<rect width="720" height="270" fill="#ffffff"/>
+<text x="20.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Cache-aware routing on two real GPUs</text>
+<text x="20.0" y="46.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">MEASURED on 2 Tesla T4, against least connections. Mean of 5 paired runs, 95% interval.</text>
+<line x1="250.0" y1="66.0" x2="250.0" y2="216.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="250.0" y="234.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">-15%</text>
+<line x1="360.0" y1="66.0" x2="360.0" y2="216.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="360.0" y="234.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">-10%</text>
+<line x1="470.0" y1="66.0" x2="470.0" y2="216.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="470.0" y="234.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">-5%</text>
+<line x1="580.0" y1="66.0" x2="580.0" y2="216.0" stroke="#666666" stroke-width="1"/>
+<text x="580.0" y="234.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">0</text>
+<line x1="690.0" y1="66.0" x2="690.0" y2="216.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="690.0" y="234.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">+5%</text>
+<text x="238.0" y="90.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">short openings, load 0.6</text>
+<line x1="544.5" y1="86.0" x2="636.6" y2="86.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="590.6" cy="86.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="644.6" y="90.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">+0%</text>
+<text x="238.0" y="126.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">short openings, load 0.85</text>
+<line x1="484.8" y1="122.0" x2="627.8" y2="122.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="556.3" cy="122.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="635.8" y="126.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">-1%</text>
+<text x="238.0" y="162.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">long openings, load 0.6</text>
+<line x1="391.6" y1="158.0" x2="588.8" y2="158.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="490.2" cy="158.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="596.8" y="162.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">-4%</text>
+<text x="238.0" y="198.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400">long openings, load 0.85</text>
+<line x1="354.7" y1="194.0" x2="472.8" y2="194.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="413.8" cy="194.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="480.8" y="198.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400">-8%</text>
+<text x="470.0" y="254.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">change in p95 total time (left of 0 is faster)</text>
+</svg>

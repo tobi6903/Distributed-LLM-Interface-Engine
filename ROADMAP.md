@@ -62,10 +62,10 @@ Do them in order. Each one leaves a project you can describe.
 - [x] Pilot study in simulation: opening length, number of openings, load, slack
 - [x] Adaptive load limit (designed with AI help), tested against the fixed `slack`: about the same p95 total time
 - [x] Confirmation runs on workload settings and seeds not used in the pilot (two predictions held, one failed)
-- [x] Comparison on real workers with separate GPUs (2 Tesla T4: no measurable gain)
+- [x] Comparison on real workers with separate GPUs (2 Tesla T4: no measurable gain with 800-token openings, 4-8% p95 with 2000-token openings)
 - [ ] Simulator fitted to GPU timings and checked against that result
 
-**Application checkpoint B:** "Built prefix caching and cache-aware routing, and studied in simulation how far a router should favour a cached prefix over balancing load." State that the gain is from simulation and that a two-GPU test did not reproduce it.
+**Application checkpoint B:** "Built prefix caching and cache-aware routing, and studied in simulation how far a router should favour a cached prefix over balancing load." State that 7-24% is simulated; on two GPUs one test showed no gain and a second, with longer openings, 8% at the higher load.
 
 ### M6: Evidence
 - [ ] Metrics dashboard

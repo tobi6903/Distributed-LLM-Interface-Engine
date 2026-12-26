@@ -6,7 +6,7 @@ See [ROADMAP.md](ROADMAP.md) for the plan. The draft technical report is in [REP
 ## Research question
 **How far should a router favour a worker's cached prefix over balancing load?**
 
-Sending a request to the worker that already holds its opening saves reading it again, but can overload that worker. In simulation, on settings chosen and predictions written before running (a later test on [two real GPUs](#real-gpus) did not reproduce the latency gain):
+Sending a request to the worker that already holds its opening saves reading it again, but can overload that worker. In simulation, on settings chosen and predictions written before running (on [two real GPUs](#real-gpus), a first test showed no latency gain and a second, with longer prompts and tighter caches, showed a smaller one):
 
 - A limited preference beat least connections with the same caches in all 10 settings: median time to first token 16-61% lower, p95 total time 7-24% lower.
 - The gain was larger with longer openings.
@@ -140,7 +140,7 @@ Cache-aware routing against least connections, one factor changed at a time from
 | Only 4 different openings | 2% slower |
 | GPU-like: 2 workers, big caches, fast reading | no change |
 
-The gain needs both things: ordinary routing often missing the cache, and each miss being expensive. Removing either removes nearly all of it. This is consistent with the two-GPU result, but the GPU-like setting was chosen after seeing that result and keeps the M1's decoding speed, so it does not prove the cause.
+The gain needs both things: ordinary routing often missing the cache, and each miss being expensive. Removing either removes nearly all of it. This is consistent with the first two-GPU result, but the GPU-like setting was chosen after seeing that result and keeps the M1's decoding speed, so it does not prove the cause.
 
 ![Simulated change in p95 total time when one factor is varied: the gain disappears with large caches, fast reading or few openings](figures/routing_sweep.svg)
 
@@ -238,4 +238,17 @@ On a Linux machine (GitHub Codespaces, 4 cores, 16 GB, x86) the same image ran a
 ![CPU speed with and without a container: far slower in the container on the Mac, about 5 percent slower on Linux](figures/containers.svg)
 
 ## Real GPUs
-Two workers on two Tesla T4s (Kaggle), predictions written first. Cache-aware routing reused more prompt tokens (about 60% against 49%) but **did not measurably change latency**: at the higher load, median first token -2% ± 8 and p95 total -1% ± 3. The simulated gain was not reproduced in this setup. [Results](results/gpu/routing.md), [predictions](results/gpu/plan.md), [notebook](notebooks/kaggle_gpu_routing.ipynb).
+Two workers on two Tesla T4s (Kaggle), against least connections, predictions written before each run.
+
+| Test | Load | Prompt tokens reused | Median first token | p95 total |
+|---|---|---|---|---|
+| 1: openings of about 800 tokens | 0.6 | 49% to 61% | -2% ± 5 | +0% ± 2 |
+| 1 | 0.85 | 49% to 60% | -2% ± 8 | -1% ± 3 |
+| 2: openings of about 2000 tokens | 0.6 | 34% to 46% | -13% ± 13 | -4% ± 4 |
+| 2 | 0.85 | 34% to 44% | -34% ± 29 | -8% ± 3 |
+
+The first test found **no measurable gain**. The second was designed afterwards to make reading the opening expensive and cache misses common, and all four of its predictions held. Its gain is clearest in p95 total time at the higher load; the other intervals are wide or reach zero. Both are reported: the gain depends on the workload, and on real GPUs it was smaller than the 7-24% simulated for other settings.
+
+![Change in p95 total time on two real GPUs: about zero with short openings, 4 to 8 percent faster with long ones](figures/real_gpus.svg)
+
+Results: [first](results/gpu/routing.md), [second](results/gpu/routing_long.md). Predictions: [first](results/gpu/plan.md), [second](results/gpu/plan_long.md). Notebooks: [first](notebooks/kaggle_gpu_routing.ipynb), [second](notebooks/kaggle_gpu_long.ipynb).

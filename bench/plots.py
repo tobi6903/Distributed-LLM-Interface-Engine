@@ -208,6 +208,35 @@ def sweep():
          body, bottom + 54)
 
 
+def real_gpus():
+    rows = []
+    for name, file in (("short openings", "routing"), ("long openings", "routing_long")):
+        runs = json.loads(Path(f"results/gpu/{file}.json").read_text())["runs"]
+        for load in (0.6, 0.85):
+            mine = {p: sorted((r for r in runs if r["load"] == load and r["policy"] == p), key=lambda r: r["seed"])
+                    for p in ("least-connections", "cache-aware")}
+            changes = [100 * (a["total_p95"] / b["total_p95"] - 1)
+                       for a, b in zip(mine["cache-aware"], mine["least-connections"])]
+            half = 2.776 * statistics.stdev(changes) / len(changes) ** 0.5  # 5 seeds
+            rows.append((f"{name}, load {load}", statistics.mean(changes), half))
+    left, right, low, high, row_h = 250, 690, -15.0, 5.0, 36
+    at = lambda v: left + (v - low) / (high - low) * (right - left)
+    bottom = TOP - 20 + row_h * len(rows)
+    body = []
+    for v in range(int(low), int(high) + 1, 5):
+        body += [line(at(v), TOP - 26, at(v), bottom, MUTED if v == 0 else GRID),
+                 text(at(v), bottom + 18, f"{v:+d}%" if v else "0", anchor="middle")]
+    for i, (label, mean, half) in enumerate(rows):
+        y = TOP - 6 + row_h * i
+        body += [text(left - 12, y + 4, label, anchor="end"),
+                 line(at(mean - half), y, at(mean + half), y, BLUE, 2), dot(at(mean), y, BLUE),
+                 text(at(max(mean + half, mean)) + 8, y + 4, f"{mean:+.0f}%", color=INK)]
+    body.append(text((left + right) / 2, bottom + 38, "change in p95 total time (left of 0 is faster)", anchor="middle"))
+    save("real_gpus", "Cache-aware routing on two real GPUs",
+         "MEASURED on 2 Tesla T4, against least connections. Mean of 5 paired runs, 95% interval.",
+         body, bottom + 54)
+
+
 if __name__ == "__main__":
     batching()
     prefix()
@@ -216,4 +245,5 @@ if __name__ == "__main__":
     quantization()
     containers()
     sweep()
+    real_gpus()
     print("wrote", ", ".join(sorted(p.name for p in OUT.glob("*.svg"))))
